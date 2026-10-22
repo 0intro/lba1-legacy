@@ -124,9 +124,9 @@ ARRAYS=\
 	sys/lbacfg.o\
 
 # The program's objects, the game's in their link order, and NEWOFILES,
-# those of the new C, the tests and the tool.
+# those of the new C, the tests and the tools.
 OFILES=$(addprefix $(O)/,$(GAME) $(LIBS) $(NEW) $(CARRIED) $(PORT) $(OPL3) $(DECODE) $(ARRAYS))
-NEWOFILES=$(addprefix $(O)/,$(NEW) $(CARRIED) $(filter-out test/scaletest.o,$(TESTS:%=test/%.o)) tools/pcm.o)
+NEWOFILES=$(addprefix $(O)/,$(NEW) $(CARRIED) $(filter-out test/scaletest.o,$(TESTS:%=test/%.o)) tools/lbasave.o tools/pcm.o)
 
 # TESTS lists the unit tests of every target, TESTS_linux those of Linux
 # alone: padtest drives SDL's virtual gamepad.
@@ -145,7 +145,7 @@ TESTS_linux=\
 	padtest\
 
 # The unit tests' objects, each list the test's own first, and those of
-# the tool built beside the game.
+# the two tools built beside the game.
 
 # emu8ktest: the EMU8000 against its documents (test/emu8ktest.c).
 EMU8KTEST=\
@@ -239,9 +239,18 @@ PCM=\
 	tools/pcm.o\
 	sys/decode.o\
 
-# all builds the game, lba.cfg beside it, the unit tests and the tool.
+# lbasave: a save written as another version of the game writes it
+# (tools/lbasave.c), with LBA2's packer of the saves and the places the
+# scenes' scripts rewrite.
+LBASAVE=\
+	tools/lbasave.o\
+	lib386/lib_sys/lzss.o\
+	lib386/lib_sys/compress.o\
+	sources/patch.o\
+
+# all builds the game, lba.cfg beside it, the unit tests and the tools.
 all: $(O)/lba$(EXE) $(O)/lba.cfg $(DLL_$(OS)) $(TESTS:%=$(O)/%$(EXE))\
-	$(TESTS_$(OS):%=$(O)/%$(EXE)) $(O)/pcm$(EXE)
+	$(TESTS_$(OS):%=$(O)/%$(EXE)) $(O)/pcm$(EXE) $(O)/lbasave$(EXE)
 
 # The game links SDL3, and on Windows its resources.
 $(O)/lba$(EXE): $(OFILES) $(RES_$(OS)) $(SDLLIBS_$(OS))
@@ -263,14 +272,14 @@ $(O)/libSDL3.dll.a: $(SDL_OK)
 	@mkdir -p $(@D)
 	cp $(SDLDIR)/$(MINGW_$(ARCH))/lib/libSDL3.dll.a $@
 
-# The distribution holds the game and lba.cfg, the tree's README.md and
-# licence and those of the code it carries, and on Windows SDL3.dll and
-# its licence. The game comes last, its file the folder's.
+# The distribution holds the game, lbasave and lba.cfg, the tree's
+# README.md and licence and those of the code it carries, and on Windows
+# SDL3.dll and its licence. The game comes last, its file the folder's.
 SDLLICENCE_windows=$(SDLDIR)/$(MINGW_$(ARCH))/share/licenses/SDL3/LICENSE.txt
-$(D)/lba$(EXE): $(O)/lba$(EXE) $(O)/lba.cfg $(DLL_$(OS)) $(SDLDEP_$(OS)) README.md LICENSE\
+$(D)/lba$(EXE): $(O)/lba$(EXE) $(O)/lbasave$(EXE) $(O)/lba.cfg $(DLL_$(OS)) $(SDLDEP_$(OS)) README.md LICENSE\
 	sys/nuked/LICENSE sys/drlibs/LICENSE sys/stb/LICENSE lib386/lib_midi/ail32/license
 	rm -rf $(D) && mkdir -p $(D)
-	cp $(O)/lba.cfg $(DLL_$(OS)) README.md LICENSE $(D)/
+	cp $(O)/lbasave$(EXE) $(O)/lba.cfg $(DLL_$(OS)) README.md LICENSE $(D)/
 	cp sys/nuked/LICENSE $(D)/LICENSE.nuked
 	cp sys/drlibs/LICENSE $(D)/LICENSE.drlibs
 	cp sys/stb/LICENSE $(D)/LICENSE.stb
@@ -286,7 +295,7 @@ $(ARCHIVE): $(D)/lba$(EXE) tools/pack.py
 # dist builds the distribution and its archive.
 dist: $(D)/lba$(EXE) $(ARCHIVE)
 
-# The console programs: the unit tests and the tool.
+# The console programs: the unit tests and the tools.
 LINK=$(COMPILE) $(LD) -o $@ $^
 
 $(O)/emu8ktest$(EXE): $(addprefix $(O)/,$(EMU8KTEST)) $(MANIFEST)
@@ -321,6 +330,9 @@ $(O)/scaletest$(EXE): $(addprefix $(O)/,$(SCALETEST)) $(MANIFEST) $(SDLLIBS_$(OS
 
 $(O)/pcm$(EXE): $(addprefix $(O)/,$(PCM) $(DECODE)) $(MANIFEST)
 	$(LINK) -lm
+
+$(O)/lbasave$(EXE): $(addprefix $(O)/,$(LBASAVE)) $(MANIFEST)
+	$(LINK)
 
 # livemusic.so: test/livemusic's preload, which watches the music's
 # stream in play and stalls the game, on Linux alone, as Wine's builds
@@ -367,7 +379,7 @@ $(addprefix $(O)/,$(GAME) $(LIBS)): $(O)/%.o: %.c
 	@mkdir -p $(@D)
 	$(COMPILE) $(CFLAGS) $(OLDFLAGS) -c -o $@ $<
 
-# NEW, CARRIED, the unit tests and the tool.
+# NEW, CARRIED, the unit tests and the tools.
 $(NEWOFILES): $(O)/%.o: %.c
 	@mkdir -p $(@D)
 	$(COMPILE) $(CFLAGS) $(NEWFLAGS) -c -o $@ $<
@@ -382,11 +394,13 @@ $(O)/sys/%.res.o: sys/%.rc sys/lba.manifest
 	@mkdir -p $(@D)
 	$(CROSS)windres -O coff -o $@ $<
 
-# test runs what needs the tree alone: the unit tests (test/unit) and the
-# game's start without its files (test/nodata).
+# test runs what needs the tree alone: the unit tests (test/unit), the
+# game's start without its files (test/nodata) and lbasave's saves
+# (test/lbasave check).
 test: all
 	test/unit $(O)
 	test/nodata -x $(O)/lba$(EXE)
+	test/lbasave check -x $(O)/lbasave$(EXE)
 
 # The parts of check that a Linux target alone runs: the proof of the
 # tunes cut from the CD's tracks, which runs pcm, and the start in real
