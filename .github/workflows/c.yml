@@ -1,0 +1,157 @@
+name: C
+
+# Every target built in the latest Fedora and tested on the tree alone
+# (make test): the DOS builds, by OpenWatcom and JWasm (CC=openwatcom)
+# or by Watcom C 9.01 and 9.5, MASM 6.11 and TASM 3.1 as LBA.EXE was
+# (CC=watcom, LBA.EXE's code, and with FIXES=1 its fixes), with
+# Watcom C/C++ 10.0a's qsort, each tool as make fetch installs it
+# (mk/fetch.mk), against their sums (dos/CC.sums,
+# dos/watcom-fixes.sums) and DOSBox (dos/nodata). The tree's rules (make
+# lint) and the workflows read by actionlint and zizmor. On a pushed tag
+# v*, once every other job has passed, the release job publishes the
+# tag's GitHub release, named by its tag and without notes: make dist's
+# archives. dnf installs each container job's packages in three tries at
+# most, each cut at 5 minutes, as Fedora's mirrors can stall.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+  - cron: '17 5 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  watcom:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    container: quay.io/fedora/fedora:latest # zizmor: ignore[unpinned-images] the latest Fedora, by choice
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - name: dos-386-openwatcom
+          cc: openwatcom
+          fixes: ''
+        - name: dos-386-watcom
+          cc: watcom
+          fixes: ''
+        - name: dos-386-watcom-fixes
+          cc: watcom
+          fixes: '1'
+    env:
+      CC: ${{ matrix.cc }}
+      FIXES: ${{ matrix.fixes }}
+    steps:
+    - name: dnf install
+      run: |
+        for i in 1 2 3; do
+          timeout 5m dnf -y install --setopt=install_weak_deps=False --setopt=minrate=1M make gcc libatomic.x86_64 diffutils findutils python3 curl tar xz gzip 7zip dosbox-staging mesa-libEGL mesa-dri-drivers && exit 0
+          echo "dnf install: try $i failed" >&2
+        done
+        exit 1
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - name: downloads
+      run: echo "DOWNLOADS=$(dirname "$PWD")/lba1-tmp/downloads" >> "$GITHUB_ENV"
+    - uses: actions/cache@v6
+      with:
+        path: ${{ env.DOWNLOADS }}
+        key: downloads-${{ matrix.name }}-${{ hashFiles('mk/fetch.mk') }}
+        restore-keys: downloads-${{ matrix.name }}-
+    - name: make fetch
+      run: make fetch OS=dos ARCH=386 CC="$CC"
+    - name: make
+      run: make -j"$(nproc)" all OS=dos ARCH=386 CC="$CC" FIXES="$FIXES"
+    - name: make test
+      run: make test OS=dos ARCH=386 CC="$CC" FIXES="$FIXES"
+    - name: make dist
+      run: make dist OS=dos ARCH=386 CC="$CC" FIXES="$FIXES"
+    - uses: actions/upload-artifact@v7
+      with:
+        path: dist/lba1-${{ matrix.name }}.zip
+        archive: false
+        if-no-files-found: error
+
+  lint:
+    runs-on: ubuntu-latest
+    container: quay.io/fedora/fedora:latest # zizmor: ignore[unpinned-images] the latest Fedora, by choice
+    timeout-minutes: 20
+    steps:
+    - name: dnf install
+      run: |
+        for i in 1 2 3; do
+          timeout 5m dnf -y install --setopt=install_weak_deps=False --setopt=minrate=1M make git-core python3 ShellCheck && exit 0
+          echo "dnf install: try $i failed" >&2
+        done
+        exit 1
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - name: git config
+      run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+    - name: make lint
+      run: make lint
+
+  actions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - name: actionlint
+      env:
+        SHELLCHECK_OPTS: -S warning
+        VERSION: 1.7.12
+        SUM: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+      run: |
+        d=$RUNNER_TEMP/actionlint
+        mkdir -p "$d"
+        curl -fsSL --retry 5 --retry-all-errors -o "$d/a.tar.gz" "https://github.com/rhysd/actionlint/releases/download/v$VERSION/actionlint_${VERSION}_linux_amd64.tar.gz"
+        echo "$SUM  $d/a.tar.gz" | sha256sum -c -
+        tar -xzf "$d/a.tar.gz" -C "$d" actionlint
+        "$d/actionlint"
+    - uses: zizmorcore/zizmor-action@v0.6.4
+      with:
+        advanced-security: false
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [watcom, lint, actions]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: actions/download-artifact@v8
+      with:
+        pattern: 'lba1-*.{zip,tar.gz}'
+        path: dist
+        merge-multiple: true
+        skip-decompress: true
+    - name: gh release create
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ github.ref_name }}
+      run: |
+        if gh release view "$TAG" > /dev/null 2>&1; then
+          gh release upload --clobber "$TAG" dist/*
+        else
+          gh release create "$TAG" --verify-tag --notes '' dist/*
+        fi
