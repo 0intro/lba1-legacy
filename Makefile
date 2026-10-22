@@ -243,7 +243,7 @@ lint:
 	python3 -I tools/encoding.py check
 	python3 -I tools/lint.py\
 		-c $(NEW:.o=.c) $(wildcard sys/*.c sys/*.h dos/*.h test/*.c)\
-			tools/pcm.c\
+			tools/lbasave.c tools/pcm.c\
 			$(wildcard tools/oracle/*.c tools/oracle/*.h tools/emu8kdiff/*.c)\
 		-p $$(git ls-files -co --exclude-standard '*.py')\
 		-- $$(git ls-files -co --exclude-standard)

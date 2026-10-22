@@ -159,6 +159,7 @@ mk/port.mk $(O)/emu8ktest$(EXE): lba1	game: LBA1's tests of its EMU8000 and of t
 mk/port.mk $(O)/inputtest$(EXE): lba1	game: LBA1's tests of its EMU8000 and of the Classic's input
 mk/port.mk $(O)/keybtest$(EXE): lba2	game: LBA2's test of sys/keyb.c's gamepad
 mk/port.mk $(O)/lba$(EXE): apart	game: LBA2's libraries linked from archives, as LBA2.DOS's link took a member where another module called it
+mk/port.mk $(O)/lbasave$(EXE): lba1	game: LBA1's lbasave, a save written as another version writes it
 mk/port.mk $(O)/lib386/ail/mss/mssstart.o: lba2	game: LBA2's allocators and its two Messages, as LBA2.DOS linked them
 mk/port.mk $(O)/lib386/menu/menufunc.o $(O)/lib386/menu/selector.o $(O)/sources/3dext/terrain.o: lba2	game: LBA2's allocators and its two Messages, as LBA2.DOS linked them
 mk/port.mk $(O)/lib386/system/n_malloc.o: lba2	game: LBA2's allocators and its two Messages, as LBA2.DOS linked them
@@ -204,6 +205,7 @@ mk/port.mk EMU8KTEST= lba1	game: LBA1's tests of its EMU8000 and of the Classic'
 mk/port.mk FILESTEST= apart	game: the game's code each test links
 mk/port.mk INPUTTEST= lba1	game: LBA1's tests of its EMU8000 and of the Classic's input
 mk/port.mk KEYBTEST= lba2	game: LBA2's test of sys/keyb.c's gamepad
+mk/port.mk LBASAVE= lba1	game: LBA1's lbasave, a save written as another version writes it
 mk/port.mk LD_linux_amd64= lba2	game: LBA2's old code holds pointers in 32 bits, below 2 GB
 mk/port.mk LD_windows_amd64= lba2	game: LBA2's old code holds pointers in 32 bits, below 2 GB
 mk/port.mk LIVEMUSIC_linux= lba1	game: LBA1's checks of its music, the cuts and the start in real time
