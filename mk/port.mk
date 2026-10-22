@@ -292,14 +292,15 @@ $(O)/libSDL3.dll.a: $(SDL_OK)
 	cp $(SDLDIR)/$(MINGW_$(ARCH))/lib/libSDL3.dll.a $@
 
 # The distribution holds the game, lbasave and lba.cfg, the tree's
-# README.md and licence and those of the code it carries, and on Windows
-# SDL3.dll and its licence. The game comes last, its file the folder's.
+# README.md, USAGE.md and licence and those of the code it carries, and
+# on Windows SDL3.dll and its licence. The game comes last, its file the
+# folder's.
 SDLLICENCE_windows=$(SDLDIR)/$(MINGW_$(ARCH))/share/licenses/SDL3/LICENSE.txt
-$(D)/lba$(EXE): $(O)/lba$(EXE) $(O)/lbasave$(EXE) $(O)/lba.cfg $(DLL_$(OS)) $(SDLDEP_$(OS)) README.md LICENSE\
+$(D)/lba$(EXE): $(O)/lba$(EXE) $(O)/lbasave$(EXE) $(O)/lba.cfg $(DLL_$(OS)) $(SDLDEP_$(OS)) README.md USAGE.md LICENSE\
 	sys/nuked/LICENSE sys/drlibs/LICENSE sys/stb/LICENSE lib386/lib_midi/ail32/license sys/icon/LICENSE\
 	sys/icon/README.md
 	rm -rf $(D) && mkdir -p $(D)
-	cp $(O)/lbasave$(EXE) $(O)/lba.cfg $(DLL_$(OS)) README.md LICENSE $(D)/
+	cp $(O)/lbasave$(EXE) $(O)/lba.cfg $(DLL_$(OS)) README.md USAGE.md LICENSE $(D)/
 	cp sys/nuked/LICENSE $(D)/LICENSE.nuked
 	cp sys/drlibs/LICENSE $(D)/LICENSE.drlibs
 	cp sys/stb/LICENSE $(D)/LICENSE.stb
