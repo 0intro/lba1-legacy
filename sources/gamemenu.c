@@ -1209,6 +1209,15 @@ void	DoFoundObj( WORD numobj )
 
 #ifdef	CDROM
 
+#ifndef	DOS
+	/* FEATURE: the disk version reads the text alone. Taken from the floppy release. */
+	if( FlagDiskVersion )
+	{
+		InitDial( 2 ) ;	// game divers txt
+		speakfromcd = FALSE ;
+	}
+	else
+#endif
 	if( IsVoiceFileOnHD( 2 ) )
 	{
 		// voix sur hd touche à rien
@@ -1251,6 +1260,11 @@ void	DoFoundObj( WORD numobj )
 	TestCoulDial( 4 ) ;	// coul twinsen
 #ifdef	CDROM
 
+#ifndef	DOS
+	/* FEATURE: the disk version reads the text alone. Taken from the floppy release. */
+	if( !FlagDiskVersion )
+	{
+#endif
 	if( speakfromcd )
 	{
 		SpeakFromCD( 2, numobj ) ;
@@ -1259,6 +1273,9 @@ void	DoFoundObj( WORD numobj )
 	{
 		Speak( numobj ) ;
 	}
+#ifndef	DOS
+	}
+#endif
 #endif
 
 	numanim = SearchAnim( GEN_ANIM_TROUVE, NUM_PERSO ) ;
@@ -1364,6 +1381,11 @@ argexit:
 
 #ifdef	CDROM
 
+#ifndef	DOS
+	/* FEATURE: the disk version reads the text alone. Taken from the floppy release. */
+	if( !FlagDiskVersion )
+	{
+#endif
 	/* FEATURE: TestKeyEsc, Escape or with GamePad the Classic's Menus input. Taken from the Classic 3.2.3. */
 	if( speakfromcd )
 	{
@@ -1374,6 +1396,9 @@ argexit:
 		while( TestSpeak() AND NotKeyEsc() ) idle() ;
 	}
 	StopSpeak() ;
+#ifndef	DOS
+	}
+#endif
 #endif
 	Init3DGame() ;
 
@@ -4301,6 +4326,11 @@ LONG	OptionsMenu()
 	HQ_StopSample() ;
 #endif
 #ifdef	CDROM
+#ifndef	DOS
+	/* FEATURE: the disk version plays the menu's tune from the XMIDI. Taken from the floppy release. */
+	if( FlagDiskVersion )	PlayMidiFile( 9 ) ;
+	else
+#endif
 	PlayCdTrack( 9 ) ;
 #else
 	PlayMidiFile( 9 ) ;
@@ -4449,6 +4479,11 @@ void	VolumeOptions()
 	CopyScreen( Log, Screen ) ;
 
 #ifdef	CDROM
+#ifndef	DOS
+	/* FEATURE: the disk version plays the volumes' tune from the XMIDI. Taken from the floppy release. */
+	if( FlagDiskVersion )	PlayMidiFile( 9 ) ;
+	else
+#endif
 	PlayAllMusic( 9 ) ;	// he oui on lance les 2
 #else
 	PlayMidiFile( 9 ) ;
@@ -4478,11 +4513,12 @@ void	VolumeOptions()
 #ifdef	CDROM
 #ifndef	DOS
 				/*
-				 * FEATURE: with MusicTracks: Midi the volumes' tune
-				 * is the menu's, from the XMIDI alone, and plays on,
-				 * as in the disk version. Taken from the disk version.
+				 * FEATURE: with MusicTracks: Midi, and in the floppy
+				 * release's play, the volumes' tune is the menu's,
+				 * from the XMIDI alone, and plays on, as in the disk
+				 * version. Taken from the disk version.
 				 */
-				if( MusicTracks != TRACKS_MIDI )
+				if( (MusicTracks != TRACKS_MIDI) AND (!FlagDiskVersion) )
 #endif
 				FadeMusicMidi( 1 ) ;
 #endif
@@ -5034,6 +5070,11 @@ LONG	MainGameMenu()
 		InitDial( 0 )		;//	SYS
 
 #ifdef	CDROM
+#ifndef	DOS
+		/* FEATURE: the disk version plays the menu's tune from the XMIDI. Taken from the floppy release. */
+		if( FlagDiskVersion )	PlayMidiFile( 9 ) ;
+		else
+#endif
 		PlayCdTrack( 9 ) ;
 #else
 		PlayMidiFile( 9 ) ;
@@ -5373,11 +5414,19 @@ void	GameAskChoice( WORD nummess )
 	SetInputContext( 0 ) ;
 
 #ifdef	CDROM
+#ifndef	DOS
+	/* FEATURE: the disk version reads the text alone. Taken from the floppy release. */
+	if( !FlagDiskVersion )
+	{
+#endif
 	NumObjSpeak = NUM_PERSO ;
 	Speak( GameChoice ) ;
 	/* FEATURE: TestKeyEsc, Escape or with GamePad the Classic's Menus input. Taken from the Classic 3.2.3. */
 	while( TestSpeak() AND NotKeyEsc() )	idle() ;// Wait until silence
 	StopSpeak() ;//	Security
+#ifndef	DOS
+	}
+#endif
 #endif
 }
 
