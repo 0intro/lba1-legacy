@@ -71,14 +71,16 @@ HOSTPATH_windows='Z:$(subst /,\,$(abspath $(1)))'
 HOSTPATH=$(HOSTPATH_$(OS))
 
 # sys/'s files: PORT the layer on SDL3, sdl.c the one that reads SDL's.
-# ARRAYS hold sys/lba.cfg's text, the program's own, made into C at the
-# build.
+# Nuked OPL3 (sys/nuked) builds as published, its warnings off. ARRAYS
+# hold sys/lba.cfg's text, the program's own, made into C at the build.
 PORT=\
 	sys/cd.o\
 	sys/compat.o\
 	sys/files.o\
 	sys/keyb.o\
 	sys/mem.o\
+	sys/midi.o\
+	sys/oplio.o\
 	sys/qsort.o\
 	sys/rand.o\
 	sys/replay.o\
@@ -88,14 +90,19 @@ PORT=\
 	sys/timer.o\
 	sys/video.o\
 	sys/wave.o\
+	sys/xmidi.o\
+	sys/yamaha.o\
 	sys/cdimage.o\
+
+OPL3=\
+	sys/nuked/opl3.o\
 
 ARRAYS=\
 	sys/lbacfg.o\
 
 # The program's objects, the game's in their link order, and NEWOFILES,
 # those of the new C and the tests.
-OFILES=$(addprefix $(O)/,$(GAME) $(LIBS) $(NEW) $(PORT) $(ARRAYS))
+OFILES=$(addprefix $(O)/,$(GAME) $(LIBS) $(NEW) $(PORT) $(OPL3) $(ARRAYS))
 NEWOFILES=$(addprefix $(O)/,$(NEW) $(TESTS:%=test/%.o))
 
 # TESTS lists the unit tests.
@@ -164,9 +171,10 @@ $(O)/SDL3.dll: $(SDL_OK)
 # The game comes last, its file the folder's.
 SDLLICENCE_windows=$(SDLDIR)/$(MINGW_$(ARCH))/share/licenses/SDL3/LICENSE.txt
 $(D)/lba$(EXE): $(O)/lba$(EXE) $(O)/lba.cfg $(DLL_$(OS)) $(SDLDEP_$(OS)) LICENSE\
-	lib386/lib_midi/ail32/license
+	sys/nuked/LICENSE lib386/lib_midi/ail32/license
 	rm -rf $(D) && mkdir -p $(D)
 	cp $(O)/lba.cfg $(DLL_$(OS)) LICENSE $(D)/
+	cp sys/nuked/LICENSE $(D)/LICENSE.nuked
 	cp lib386/lib_midi/ail32/license $(D)/LICENSE.ail32
 	$(if $(SDLLICENCE_$(OS)),cp $(SDLLICENCE_$(OS)) $(D)/LICENSE.SDL3)
 	cp $(O)/lba$(EXE) $@
@@ -194,6 +202,13 @@ $(O)/clocktest$(EXE): $(addprefix $(O)/,$(CLOCKTEST)) $(MANIFEST)
 $(O)/cdimagetest$(EXE): $(addprefix $(O)/,$(CDIMAGETEST)) $(MANIFEST)
 	$(LINK)
 
+# livemusic.so: test/livemusic's preload, which watches the music's
+# stream in play and stalls the game, on Linux alone, as Wine's builds
+# refuse a preload.
+$(O)/livemusic.so: test/livemusic.c
+	@mkdir -p $(@D)
+	$(COMPILE) $(CFLAGS) $(NEWFLAGS) $(SDLCFLAGS) -fPIC -shared -o $@ $< $(SDLLIBS) -ldl
+
 # sys/'s files, sdl.c the one that reads SDL's headers.
 $(addprefix $(O)/,$(PORT)): $(O)/%.o: %.c
 	@mkdir -p $(@D)
@@ -202,6 +217,11 @@ $(addprefix $(O)/,$(PORT)): $(O)/%.o: %.c
 
 # sdl.c reads SDL's headers.
 $(O)/sys/sdl.o: $(SDLDEP_$(OS))
+
+# Nuked OPL3 as published.
+$(addprefix $(O)/,$(OPL3)): $(O)/%.o: %.c
+	@mkdir -p $(@D)
+	$(COMPILE) $(CFLAGS) -w -c -o $@ $<
 
 # sys/lba.cfg's bytes as a C array, lbacfg (sys/dat.h), a 0 after them.
 $(O)/sys/lbacfg.c: sys/lba.cfg
@@ -238,6 +258,12 @@ test: all
 	test/unit $(O)
 	test/nodata -x $(O)/lba$(EXE)
 
+# The part of check that a Linux target alone runs: the start in real
+# time with the music's stream watched and the game stalled, whose
+# preload Wine's builds refuse.
+CHECKDEPS_linux=$(O)/livemusic.so
+LIVEMUSIC_linux=test/livemusic -x $(O)/lba
+
 # check runs lint and test, then the tests on the game's files in
 # LBATMP: the oracles, cfgtest on the CD's LBA.CFG, cdimagetest on the
 # CDs' images, the proofs of the tables the C holds (the cells and the
@@ -245,7 +271,7 @@ test: all
 # and the records (test/e2e check), each test of the tree's in a
 # directory of its own in C.
 C=$(O)/run/check
-check: lint test oraclecheck
+check: lint test oraclecheck $(CHECKDEPS_$(OS))
 	rm -rf $(C) && mkdir -p $(C)/cfgtest $(C)/cdimagetest
 	$(RUN) $(O)/cfgtest$(EXE) $(call HOSTPATH,$(C)/cfgtest) $(call HOSTPATH,$(GAMEDIR))
 	$(RUN) $(O)/cdimagetest$(EXE) $(call HOSTPATH,$(C)/cdimagetest)\
@@ -259,5 +285,6 @@ check: lint test oraclecheck
 		$(GAMEDIR)/TEXT.HQR $(LBATMP)/gog/lba1/CommonClassic/TEXT.HQR\
 		$(LBATMP)/ps/TEXT.HQR
 	test/e2e check -x $(O)/lba$(EXE)
+	$(LIVEMUSIC_$(OS))
 
 -include $(wildcard $(O)/*.d $(O)/*/*.d $(O)/*/*/*.d $(O)/*/*/*/*.d)
