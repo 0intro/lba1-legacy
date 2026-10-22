@@ -1,8 +1,8 @@
 # port.mk builds the game on SDL3 with gcc or clang, for the target that
-# OS and ARCH name: the 1994 game's modules in C (GAME, LIBS and NEW,
-# its assembly in their translations) and sys/'s, which stand for DOS,
-# the PC and the CD's drivers on SDL3. The new C compiles with every
-# warning an error, the old with sys/compat.h read first and its
+# OS and ARCH name: the 1994 game's modules in C (GAME, LIBS, NEW and
+# CARRIED, its assembly in their translations) and sys/'s, which stand
+# for DOS, the PC and the CD's drivers on SDL3. The new C compiles with
+# every warning an error, the old with sys/compat.h read first and its
 # warnings off. Each Windows program links sys/lba.manifest, through
 # sys/lba.rc, which makes its code page UTF-8, the code page of the
 # paths SDL gives.
@@ -114,8 +114,8 @@ ARRAYS=\
 
 # The program's objects, the game's in their link order, and NEWOFILES,
 # those of the new C and the tests.
-OFILES=$(addprefix $(O)/,$(GAME) $(LIBS) $(NEW) $(PORT) $(OPL3) $(ARRAYS))
-NEWOFILES=$(addprefix $(O)/,$(NEW) $(filter-out test/scaletest.o,$(TESTS:%=test/%.o)))
+OFILES=$(addprefix $(O)/,$(GAME) $(LIBS) $(NEW) $(CARRIED) $(PORT) $(OPL3) $(ARRAYS))
+NEWOFILES=$(addprefix $(O)/,$(NEW) $(CARRIED) $(filter-out test/scaletest.o,$(TESTS:%=test/%.o)))
 
 # TESTS lists the unit tests.
 TESTS=\
@@ -304,7 +304,7 @@ $(addprefix $(O)/,$(GAME) $(LIBS)): $(O)/%.o: %.c
 	@mkdir -p $(@D)
 	$(COMPILE) $(CFLAGS) $(OLDFLAGS) -c -o $@ $<
 
-# NEW and the unit tests.
+# NEW, CARRIED and the unit tests.
 $(NEWOFILES): $(O)/%.o: %.c
 	@mkdir -p $(@D)
 	$(COMPILE) $(CFLAGS) $(NEWFLAGS) -c -o $@ $<
@@ -334,9 +334,10 @@ LIVEMUSIC_linux=test/livemusic -x $(O)/lba
 # check runs lint and test, then the tests on the game's files in
 # LBATMP: the oracles, cfgtest on the CD's LBA.CFG, cdimagetest on the
 # CDs' images, the proofs of the tables the C holds (the cells and the
-# texts of the data's fixes, sources/gridfix.c and sources/textfix.c)
-# and the records (test/e2e check), each test of the tree's in a
-# directory of its own in C.
+# texts of the data's fixes, sources/gridfix.c and sources/textfix.c,
+# and the places the scripts rewrite, sources/patch.c) and the records
+# (test/e2e check), each test of the tree's in a directory of its own
+# in C.
 C=$(O)/run/check
 check: lint test oraclecheck $(CHECKDEPS_$(OS))
 	rm -rf $(C) && mkdir -p $(C)/cfgtest $(C)/cdimagetest
@@ -348,6 +349,7 @@ check: lint test oraclecheck $(CHECKDEPS_$(OS))
 		$(call HOSTPATH,$(LBATMP)/gog/cdtracks)
 	python3 -I tools/grids.py -c sources/gridfix.c $(GAMEDIR)/LBA_GRI.HQR\
 		$(LBATMP)/gog/cd/LBA_GRI.HQR $(LBATMP)/gog/lba1/Speedrun/Windows/LBA_GRI.HQR
+	python3 -I tools/patches.py -g $(GAMEDIR) -p $(LBATMP)/ps -c sources/patch.c
 	python3 -I tools/texts.py -c sources/textfix.c $(LBATMP)/gog/cd/TEXT.HQR\
 		$(GAMEDIR)/TEXT.HQR $(LBATMP)/gog/lba1/CommonClassic/TEXT.HQR\
 		$(LBATMP)/ps/TEXT.HQR

@@ -6,6 +6,7 @@ Makefile $(error make vectors reads LBA2.DOS with the fixes: give OS=dos ARCH=38
 Makefile .PHONY: apart	game: each tree's goals
 Makefile C99MODS_dos= lba2	game: LBA2's modules, LIB386's by program, MSS, Smacker and 3DEXT, and their forms in C99
 Makefile C99MODS_windows= lba2	game: LBA2's modules, LIB386's by program, MSS, Smacker and 3DEXT, and their forms in C99
+Makefile CARRIED= lba1	game: LBA1's port lists the 1994 game's modules, LBA2's makefiles LBA2.DOS's and LBA2.EXE's
 Makefile DATE= apart	game: each game's build in UTC, LBA.EXE's and LBA2.DOS's
 Makefile DEFS= lba1	game: LBA1's .def files, its modules' prototypes
 Makefile DOSHW= lba2	game: LBA2's modules, LIB386's by program, MSS, Smacker and 3DEXT, and their forms in C99
@@ -65,6 +66,7 @@ Makefile lint: apart	game: LBA2's LBA2BUILD forks and its list of subjects passe
 Makefile tables: lba1	game: LBA1's EMU8000 tables
 Makefile usage: apart	game: each tree's goals
 mk/fetch.mk $(JWASM_OK): lba1	game: LBA1's tools, JWasm and the Watcom C 9.01 and 9.5b, 10.0a, MASM 6.11 and TASM 3.1 that built LBA.EXE
+mk/fetch.mk $(JWASM_OK):#2 lba1	game: LBA1's tools, JWasm and the Watcom C 9.01 and 9.5b, 10.0a, MASM 6.11 and TASM 3.1 that built LBA.EXE
 mk/fetch.mk $(JWASM_TGZ): lba1	game: LBA1's tools, JWasm and the Watcom C 9.01 and 9.5b, 10.0a, MASM 6.11 and TASM 3.1 that built LBA.EXE
 mk/fetch.mk $(ML_OK): apart	game: LBA2's MASM 6.11 takes its 6.11d patch
 mk/fetch.mk $(ML_PATCH_7Z): lba2	game: LBA2's tools, the Watcom C/C++ 10.6 and 11.0 and MASM 6.11d that built the CD's programs, and OpenWatcom's C compiler for make c99
@@ -79,11 +81,13 @@ mk/fetch.mk $(W106_OK): lba2	game: LBA2's tools, the Watcom C/C++ 10.6 and 11.0 
 mk/fetch.mk $(W110_7Z): lba2	game: LBA2's tools, the Watcom C/C++ 10.6 and 11.0 and MASM 6.11d that built the CD's programs, and OpenWatcom's C compiler for make c99
 mk/fetch.mk $(W110_OK): lba2	game: LBA2's tools, the Watcom C/C++ 10.6 and 11.0 and MASM 6.11d that built the CD's programs, and OpenWatcom's C compiler for make c99
 mk/fetch.mk $(W901_7Z): lba1	game: LBA1's tools, JWasm and the Watcom C 9.01 and 9.5b, 10.0a, MASM 6.11 and TASM 3.1 that built LBA.EXE
+mk/fetch.mk $(W901_OK) $(W95_OK) $(W100A_OK) $(ML_OK) $(TASM_OK) $(OW2_OK) $(SDL_OK): lba1	game: LBA1's tools, JWasm and the Watcom C 9.01 and 9.5b, 10.0a, MASM 6.11 and TASM 3.1 that built LBA.EXE
 mk/fetch.mk $(W901_OK): lba1	game: LBA1's tools, JWasm and the Watcom C 9.01 and 9.5b, 10.0a, MASM 6.11 and TASM 3.1 that built LBA.EXE
 mk/fetch.mk $(W901_ZIP): lba1	game: LBA1's tools, JWasm and the Watcom C 9.01 and 9.5b, 10.0a, MASM 6.11 and TASM 3.1 that built LBA.EXE
 mk/fetch.mk $(W95_7Z): lba1	game: LBA1's tools, JWasm and the Watcom C 9.01 and 9.5b, 10.0a, MASM 6.11 and TASM 3.1 that built LBA.EXE
 mk/fetch.mk $(W95_OK): lba1	game: LBA1's tools, JWasm and the Watcom C 9.01 and 9.5b, 10.0a, MASM 6.11 and TASM 3.1 that built LBA.EXE
 mk/fetch.mk FETCH_dos= lba1	game: LBA1's tools, JWasm and the Watcom C 9.01 and 9.5b, 10.0a, MASM 6.11 and TASM 3.1 that built LBA.EXE
+mk/fetch.mk FETCH_linux= lba1	game: LBA1's tools, JWasm and the Watcom C 9.01 and 9.5b, 10.0a, MASM 6.11 and TASM 3.1 that built LBA.EXE
 mk/fetch.mk FETCH_openwatcom= lba1	game: LBA1's tools, JWasm and the Watcom C 9.01 and 9.5b, 10.0a, MASM 6.11 and TASM 3.1 that built LBA.EXE
 mk/fetch.mk FETCH_watcom= apart	game: each game's Watcom tools
 mk/fetch.mk H106= lba2	game: LBA2's tools, the Watcom C/C++ 10.6 and 11.0 and MASM 6.11d that built the CD's programs, and OpenWatcom's C compiler for make c99

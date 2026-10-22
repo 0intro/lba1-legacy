@@ -115,7 +115,8 @@ usage::
 # builds. GAME and LIBS are the 1994 game's modules and libraries,
 # which the port builds with sys/compat.h read first and their warnings
 # off. NEW are the translations of the game's assembly and the game's
-# new code.
+# new code, CARRIED LBA2's code carried in its own form, built as NEW
+# but out of make lint's layout of the new C.
 GAME=\
 	sources/ambiance.o\
 	sources/diskfunc.o\
@@ -164,7 +165,9 @@ NEW=\
 	lib386/lib_svga/s_poly.o\
 	lib386/lib_svga/s_screen.o\
 	lib386/lib_svga/texture.o\
+	lib386/lib_svga/zoom.o\
 	lib386/lib_sys/buffer_a.o\
+	lib386/lib_sys/compress.o\
 	lib386/lib_sys/expand.o\
 	lib386/lib_sys/hqr.o\
 	lib386/lib_sys/settings.o\
@@ -178,8 +181,13 @@ NEW=\
 	sources/grille_a.o\
 	sources/lba2text.o\
 	sources/mcga.o\
+	sources/patch.o\
 	sources/porttext.o\
 	sources/textfix.o\
+
+CARRIED=\
+	lib386/lib_sys/lzss.o\
+	sources/savegame.o\
 
 # The game's modules whose .def files make defs writes, NEWDEFS the
 # port's own, which include sys/compat.h themselves.
@@ -187,6 +195,7 @@ NEWDEFS=\
 	exttext\
 	lba2text\
 	porttext\
+	savegame\
 
 DEFS=\
 	ambiance\
