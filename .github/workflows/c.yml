@@ -18,8 +18,9 @@ name: C
 # container job's packages in three tries at most, each cut at 5
 # minutes, as Fedora's mirrors can stall. make check reads the game's
 # files in $LBATMP: the CD's and the PlayStation's, which tools/extract
-# takes from their images (pc/, ps/), GOG's install (gog/) and the
-# records (e2e/): it runs where they are.
+# takes from their images (pc/, iso/, ps/), the CD's tracks as WAV files
+# (music/), GOG's install (gog/) and the records (e2e/): it runs where
+# they are.
 
 on:
   push:
