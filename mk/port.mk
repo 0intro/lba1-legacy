@@ -90,6 +90,7 @@ PORT=\
 	sys/qsort.o\
 	sys/rand.o\
 	sys/replay.o\
+	sys/wide.o\
 	sys/sdl.o\
 	sys/sound.o\
 	sys/sys.o\
@@ -118,6 +119,7 @@ TESTS=\
 	cfgtest\
 	filestest\
 	syskeystest\
+	widetest\
 	clocktest\
 	cdimagetest\
 
@@ -161,6 +163,12 @@ FILESTEST=\
 SYSKEYSTEST=\
 	test/syskeystest.o\
 	sys/syskeys.o\
+
+# widetest: sys/wide.c's screenwidth, the wide screen's width held to
+# the display's shape (test/widetest.c).
+WIDETEST=\
+	test/widetest.o\
+	sys/wide.o\
 
 # clocktest: sys/timer.c's clock driven as the game drives it, the
 # retraces each loop of its calls waits for (test/clocktest.c).
@@ -227,6 +235,9 @@ $(O)/filestest$(EXE): $(addprefix $(O)/,$(FILESTEST)) $(MANIFEST)
 	$(LINK)
 
 $(O)/syskeystest$(EXE): $(addprefix $(O)/,$(SYSKEYSTEST)) $(MANIFEST)
+	$(LINK)
+
+$(O)/widetest$(EXE): $(addprefix $(O)/,$(WIDETEST)) $(MANIFEST)
 	$(LINK)
 
 $(O)/clocktest$(EXE): $(addprefix $(O)/,$(CLOCKTEST)) $(MANIFEST)
