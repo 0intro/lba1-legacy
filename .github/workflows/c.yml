@@ -7,11 +7,12 @@ name: C
 # Watcom C/C++ 10.0a's qsort, each tool as make fetch installs it
 # (mk/fetch.mk), against their sums (dos/CC.sums,
 # dos/watcom-fixes.sums) and DOSBox (dos/nodata). The tree's rules (make
-# lint) and the workflows read by actionlint and zizmor. On a pushed tag
-# v*, once every other job has passed, the release job publishes the
-# tag's GitHub release, named by its tag and without notes: make dist's
-# archives. dnf downloads each container job's packages in three tries
-# at most, each cut at 5 minutes, as Fedora's mirrors can stall.
+# lint), the modules' .def files made again (make defs), and the
+# workflows read by actionlint and zizmor. On a pushed tag v*, once
+# every other job has passed, the release job publishes the tag's GitHub
+# release, named by its tag and without notes: make dist's archives. dnf
+# downloads each container job's packages in three tries at most, each
+# cut at 5 minutes, as Fedora's mirrors can stall.
 
 on:
   push:
@@ -94,7 +95,7 @@ jobs:
     steps:
     - name: dnf install
       run: |
-        set -- --setopt=install_weak_deps=False --setopt=minrate=1M make git-core python3 ShellCheck
+        set -- --setopt=install_weak_deps=False --setopt=minrate=1M make gcc glibc-devel.i686 git-core diffutils python3 ShellCheck
         for i in 1 2 3; do
           timeout 5m dnf -y install --downloadonly "$@" && break
           echo "dnf install: try $i failed" >&2
@@ -108,6 +109,8 @@ jobs:
       run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
     - name: make lint
       run: make lint
+    - name: make defs
+      run: make defs && git diff --exit-code
 
   actions:
     runs-on: ubuntu-latest
