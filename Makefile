@@ -178,6 +178,7 @@ NEW=\
 	sources/grille_a.o\
 	sources/lba2text.o\
 	sources/mcga.o\
+	sources/porttext.o\
 	sources/textfix.o\
 
 # The game's modules whose .def files make defs writes, NEWDEFS the
@@ -185,6 +186,7 @@ NEW=\
 NEWDEFS=\
 	exttext\
 	lba2text\
+	porttext\
 
 DEFS=\
 	ambiance\
