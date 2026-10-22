@@ -15,7 +15,8 @@
 # retraces, pace and ticks (clocktest), lba.cfg read and written through
 # the port's files (cfgtest), the preferences' files and their writer
 # (filestest), a CD's image read on images of the test's own
-# (cdimagetest), SDL's renderers' scale modes, Linux's software
+# (cdimagetest), the installs the port finds on test/trees
+# (installtest), SDL's renderers' scale modes, Linux's software
 # renderer on SDL's dummy video (scaletest), and for a Linux build
 # sys/sdl.c's gamepad on SDL's virtual gamepad (padtest). A Windows
 # build's tests (NAME.exe) run natively under Git Bash or MSYS2, and on
@@ -39,6 +40,7 @@ tests=(
 	'cfgtest DIR GAME'
 	'filestest DIR'
 	'cdimagetest DIR'
+	'installtest DIR test/trees'
 	'scaletest'
 )
 # the tests of a Linux build alone
