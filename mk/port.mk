@@ -393,12 +393,14 @@ $(O)/sys/%.res.o: sys/%.rc sys/lba.manifest
 	$(CROSS)windres -O coff -o $@ $<
 
 # test runs what needs the tree alone: the unit tests (test/unit), the
-# game's start without its files, cfgtest among its runs (test/nodata),
-# and lbasave's saves (test/lbasave check).
+# game's start without its files, cfgtest among its runs
+# (test/nodata), lbasave's saves (test/lbasave check) and lbapatch's
+# refusals (test/lbapatch refuse).
 test: all
 	test/unit $(O)
 	test/nodata -x $(O)/lba$(EXE)
 	test/lbasave check -x $(O)/lbasave$(EXE)
+	test/lbapatch refuse
 
 # The parts of check that a Linux target alone runs: the proof of the
 # tunes cut from the CD's tracks, which runs pcm, and the start in real
@@ -413,8 +415,9 @@ LIVEMUSIC_linux=test/livemusic -x $(O)/lba
 # CDs' images, the proofs of the tables the C holds (the PlayStation's
 # tracks of the tunes, sources/psmusic.c, the cells and the texts of
 # the data's fixes, sources/gridfix.c and sources/textfix.c, and the
-# places the scripts rewrite, sources/patch.c) and the records (test/e2e
-# check), each test of the tree's in a directory of its own in C.
+# places the scripts rewrite, sources/patch.c), the definitive data
+# (test/lbapatch check) and the records (test/e2e check), each test of
+# the tree's in a directory of its own in C.
 C=$(O)/run/check
 check: lint test oraclecheck $(CHECKDEPS_$(OS))
 	rm -rf $(C) && mkdir -p $(C)/cfgtest $(C)/cdimagetest
@@ -433,6 +436,7 @@ check: lint test oraclecheck $(CHECKDEPS_$(OS))
 		$(GAMEDIR)/TEXT.HQR $(LBATMP)/gog/lba1/CommonClassic/TEXT.HQR\
 		$(LBATMP)/ps/TEXT.HQR
 	$(CUTS_$(OS))
+	test/lbapatch check -x $(O)/lba$(EXE)
 	test/e2e check -x $(O)/lba$(EXE)
 	$(LIVEMUSIC_$(OS))
 
