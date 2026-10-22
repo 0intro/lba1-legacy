@@ -100,6 +100,7 @@ PORT=\
 	sys/xmidi.o\
 	sys/yamaha.o\
 	sys/cdimage.o\
+	sys/input.o\
 	sys/syskeys.o\
 
 OPL3=\
@@ -113,15 +114,20 @@ ARRAYS=\
 OFILES=$(addprefix $(O)/,$(GAME) $(LIBS) $(NEW) $(CARRIED) $(PORT) $(OPL3) $(ARRAYS))
 NEWOFILES=$(addprefix $(O)/,$(NEW) $(CARRIED) $(TESTS:%=test/%.o))
 
-# TESTS lists the unit tests.
+# TESTS lists the unit tests of every target, TESTS_linux those of Linux
+# alone: padtest drives SDL's virtual gamepad.
 TESTS=\
 	emu8ktest\
+	inputtest\
 	cfgtest\
 	filestest\
 	syskeystest\
 	widetest\
 	clocktest\
 	cdimagetest\
+
+TESTS_linux=\
+	padtest\
 
 # The unit tests' objects, each list the test's own first.
 
@@ -131,6 +137,20 @@ EMU8KTEST=\
 	sys/emu8k.o\
 	sys/emu8kfx.o\
 	sys/emu8ktab.o\
+
+# inputtest: the Classic's input, its keys' virtual keys and the inputs
+# its bindings give, read from lba.cfg (test/inputtest.c).
+INPUTTEST=\
+	test/inputtest.o\
+	lib386/lib_sys/def_file.o\
+	lib386/lib_sys/loadmall.o\
+	lib386/lib_sys/settings.o\
+	sources/input.o\
+	sys/compat.o\
+	sys/files.o\
+	sys/input.o\
+	sys/mem.o\
+	sys/cdimage.o\
 
 # cfgtest: lba.cfg's reading and writing, through the port's files, its
 # switches and LbaWin's settings.
@@ -183,8 +203,15 @@ CDIMAGETEST=\
 	sys/compat.o\
 	sys/cdimage.o\
 
+# padtest: sys/sdl.c's gamepad held to what each event must give, on
+# SDL's virtual gamepad (test/padtest.c).
+PADTEST=\
+	test/padtest.o\
+	sys/sdl.o\
+
 # all builds the game, lba.cfg beside it and the unit tests.
-all: $(O)/lba$(EXE) $(O)/lba.cfg $(DLL_$(OS)) $(TESTS:%=$(O)/%$(EXE))
+all: $(O)/lba$(EXE) $(O)/lba.cfg $(DLL_$(OS)) $(TESTS:%=$(O)/%$(EXE))\
+	$(TESTS_$(OS):%=$(O)/%$(EXE))
 
 # The game links SDL3, and on Windows its resources.
 $(O)/lba$(EXE): $(OFILES) $(RES_$(OS))
@@ -228,6 +255,9 @@ LINK=$(COMPILE) $(LD) -o $@ $^
 $(O)/emu8ktest$(EXE): $(addprefix $(O)/,$(EMU8KTEST)) $(MANIFEST)
 	$(LINK) -lm
 
+$(O)/inputtest$(EXE): $(addprefix $(O)/,$(INPUTTEST)) $(MANIFEST)
+	$(LINK)
+
 $(O)/cfgtest$(EXE): $(addprefix $(O)/,$(CFGTEST)) $(MANIFEST)
 	$(LINK)
 
@@ -245,6 +275,9 @@ $(O)/clocktest$(EXE): $(addprefix $(O)/,$(CLOCKTEST)) $(MANIFEST)
 
 $(O)/cdimagetest$(EXE): $(addprefix $(O)/,$(CDIMAGETEST)) $(MANIFEST)
 	$(LINK)
+
+$(O)/padtest$(EXE): $(addprefix $(O)/,$(PADTEST)) $(MANIFEST)
+	$(LINK) $(SDLLIBS)
 
 # livemusic.so: test/livemusic's preload, which watches the music's
 # stream in play and stalls the game, on Linux alone, as Wine's builds
@@ -290,6 +323,11 @@ $(addprefix $(O)/,$(GAME) $(LIBS)): $(O)/%.o: %.c
 $(NEWOFILES): $(O)/%.o: %.c
 	@mkdir -p $(@D)
 	$(COMPILE) $(CFLAGS) $(NEWFLAGS) -c -o $@ $<
+
+# padtest reads SDL's headers.
+$(O)/test/padtest.o: test/padtest.c
+	@mkdir -p $(@D)
+	$(COMPILE) $(CFLAGS) $(NEWFLAGS) $(SDLCFLAGS) -c -o $@ $<
 
 # The Windows programs' resource, sys/lba.rc: the manifest.
 $(O)/sys/%.res.o: sys/%.rc sys/lba.manifest

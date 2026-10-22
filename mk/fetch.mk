@@ -9,14 +9,14 @@
 # it, and Watcom C/C++ 10.0a, whose qsort both DOS builds link first and
 # whose wlink links Watcom C 9's wave drivers. Then OpenWatcom 2 by the
 # date of its snapshot, JWasm, which assembles OpenWatcom's build's
-# assembly and the oracles' copies of LBA2's, and SDL3 for mingw-w64,
-# which a Windows target of the port links (a Linux target takes the
-# system's). 9.01 takes Watcom's patches B to D of 1992, each a level,
-# in their order, as WinWorld's floppies hold level A: LBA.EXE links
-# level D's library. They lie on Walnut Creek's Hobbes OS/2 CD of
-# October 1993, which discmaster serves. WinWorld's mirror serves an
-# archive to a client once the site's download link has sent it there:
-# its URLs are those links.
+# assembly and the oracles' copies of LBA2's and the text's, and SDL3
+# for mingw-w64, which a Windows target of the port links (a Linux
+# target takes the system's). 9.01 takes Watcom's patches B to D of
+# 1992, each a level, in their order, as WinWorld's floppies hold level
+# A: LBA.EXE links level D's library. They lie on Walnut Creek's Hobbes
+# OS/2 CD of October 1993, which discmaster serves. WinWorld's mirror
+# serves an archive to a client once the site's download link has sent
+# it there: its URLs are those links.
 W901_VERSION=9.01
 W901_URL=https://winworldpc.com/download/caed08b0-8d27-11ec-84e0-0200008a0da4/from/c39ac2af-c381-c2bf-1b25-11c3a4e284a2
 W901_SHA256=b90d7b6d668f8eec196fae70f6e568a0f2563f181253bc331f2165f46367183c
