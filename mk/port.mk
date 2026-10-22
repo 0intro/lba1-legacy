@@ -91,6 +91,8 @@ PORT=\
 	sys/sys.o\
 	sys/timer.o\
 	sys/video.o\
+	sys/wave.o\
+	sys/cdimage.o\
 
 ARRAYS=\
 	sys/lbacfg.o\
@@ -105,6 +107,7 @@ TESTS=\
 	cfgtest\
 	filestest\
 	clocktest\
+	cdimagetest\
 
 # The unit tests' objects, each list the test's own first.
 
@@ -116,6 +119,7 @@ CFGTEST=\
 	sys/compat.o\
 	sys/files.o\
 	sys/mem.o\
+	sys/cdimage.o\
 
 # filestest: the preferences' files, held in memory and put on the disk
 # by a writer, the test standing in for its thread.
@@ -126,12 +130,20 @@ FILESTEST=\
 	sys/compat.o\
 	sys/files.o\
 	sys/mem.o\
+	sys/cdimage.o\
 
 # clocktest: sys/timer.c's clock driven as the game drives it, the
 # retraces each loop of its calls waits for (test/clocktest.c).
 CLOCKTEST=\
 	test/clocktest.o\
 	sys/timer.o\
+
+# cdimagetest: a CD's image read as the CD.
+CDIMAGETEST=\
+	test/cdimagetest.o\
+	sys/files.o\
+	sys/compat.o\
+	sys/cdimage.o\
 
 # all builds the game, lba.cfg beside it and the unit tests.
 all: $(O)/lba$(EXE) $(O)/lba.cfg $(DLL_$(OS)) $(TESTS:%=$(O)/%$(EXE))
@@ -188,6 +200,9 @@ $(O)/filestest$(EXE): $(addprefix $(O)/,$(FILESTEST)) $(MANIFEST)
 $(O)/clocktest$(EXE): $(addprefix $(O)/,$(CLOCKTEST)) $(MANIFEST)
 	$(LINK)
 
+$(O)/cdimagetest$(EXE): $(addprefix $(O)/,$(CDIMAGETEST)) $(MANIFEST)
+	$(LINK)
+
 # sys/'s files, sdl.c the one that reads SDL's headers.
 $(addprefix $(O)/,$(PORT)): $(O)/%.o: %.c
 	@mkdir -p $(@D)
@@ -233,14 +248,20 @@ test: all
 	test/nodata -x $(O)/lba$(EXE)
 
 # check runs lint and test, then the tests on the game's files in
-# LBATMP: the oracles, cfgtest on the CD's LBA.CFG, the proofs of the
-# tables the C holds (the cells and the texts of the data's fixes,
-# sources/gridfix.c and sources/textfix.c) and the records (test/e2e
-# check), each test of the tree's in a directory of its own in C.
+# LBATMP: the oracles, cfgtest on the CD's LBA.CFG, cdimagetest on the
+# CDs' images, the proofs of the tables the C holds (the cells and the
+# texts of the data's fixes, sources/gridfix.c and sources/textfix.c)
+# and the records (test/e2e check), each test of the tree's in a
+# directory of its own in C.
 C=$(O)/run/check
 check: lint test oraclecheck
-	rm -rf $(C) && mkdir -p $(C)/cfgtest
+	rm -rf $(C) && mkdir -p $(C)/cfgtest $(C)/cdimagetest
 	$(RUN) $(O)/cfgtest$(EXE) $(call HOSTPATH,$(C)/cfgtest) $(call HOSTPATH,$(GAMEDIR))
+	$(RUN) $(O)/cdimagetest$(EXE) $(call HOSTPATH,$(C)/cdimagetest)\
+		$(call HOSTPATH,$(LBAISO)/little_big_adventure_1.iso) $(call HOSTPATH,$(LBATMP)/pc) $(call HOSTPATH,$(LBATMP)/pc)\
+		$(call HOSTPATH,$(LBATMP)/iso/adeline/ADELINE.CUE) $(call HOSTPATH,$(LBATMP)/pc) $(call HOSTPATH,$(LBATMP)/music/eu)\
+		$(call HOSTPATH,$(LBATMP)/gog/lba1/Speedrun/Windows/LBA.DAT) $(call HOSTPATH,$(LBATMP)/gog/cd)\
+		$(call HOSTPATH,$(LBATMP)/gog/cdtracks)
 	python3 -I tools/grids.py -c sources/gridfix.c $(GAMEDIR)/LBA_GRI.HQR\
 		$(LBATMP)/gog/cd/LBA_GRI.HQR $(LBATMP)/gog/lba1/Speedrun/Windows/LBA_GRI.HQR
 	python3 -I tools/texts.py -c sources/textfix.c $(LBATMP)/gog/cd/TEXT.HQR\
