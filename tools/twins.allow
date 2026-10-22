@@ -188,6 +188,7 @@ mk/port.mk $(R)/thunks.o: lba2	game: LBA2's asmreplay, the oracle's tests withou
 mk/port.mk $(SOFTFLOAT:%=$(O)/%.o): lba2	game: LBA2's SoftFloat, on which its translations' 387 and MMX run
 mk/port.mk $(SOFTFLOAT:%=$(R)/%.o): lba2	game: LBA2's asmreplay, the oracle's tests without LBA2.DOS's image
 mk/port.mk $(addprefix $(O)/,$(GAME) $(LIBS)): lba1	game: LBA1's 1994 C compiles by a rule of its own, sys/compat.h given first
+mk/port.mk $(addprefix $(O)/,$(OPL3) sys/stb/stb_vorbis.o): lba1	game: LBA1's music on Nuked OPL3, built as published with stb_vorbis
 mk/port.mk $(addprefix $(O)/,$(PORT)): lba1	game: LBA1's sys/ reads no game header, LBA2's PORTGAME the game's, sys/compat.h first
 mk/port.mk $(patsubst %,$(O)/test/%.o,$(filter-out keybtest scaletest,$(TESTS))) $(O)/tools/pcm.o: lba2	game: LBA2's test of sys/keyb.c's gamepad
 mk/port.mk C99FLAGS= lba2	game: LBA2's make c99
@@ -198,6 +199,7 @@ mk/port.mk CFGTEST= apart	game: the game's code each test links
 mk/port.mk CFLAGS= apart	game: LBA1's DOS build defines CDROM for every module, LBA2's makefiles for its sources
 mk/port.mk CHECKDEPS_linux= lba1	game: LBA1's checks of its music, the cuts and the start in real time
 mk/port.mk CLOCKTEST= apart	game: the game's code each test links
+mk/port.mk CUTS_linux= lba1	game: LBA1's checks of its music, the cuts and the start in real time
 mk/port.mk EMU8KTEST= lba1	game: LBA1's tests of its EMU8000 and of the Classic's input
 mk/port.mk FILESTEST= apart	game: the game's code each test links
 mk/port.mk INPUTTEST= lba1	game: LBA1's tests of its EMU8000 and of the Classic's input
