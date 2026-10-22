@@ -102,6 +102,7 @@ PORT=\
 	sys/xmidi.o\
 	sys/yamaha.o\
 	sys/cuts.o\
+	sys/decode.o\
 	sys/cdimage.o\
 	sys/input.o\
 	sys/syskeys.o\
@@ -118,8 +119,8 @@ ARRAYS=\
 
 # The program's objects, the game's in their link order, and NEWOFILES,
 # those of the new C, the tests and the tool.
-OFILES=$(addprefix $(O)/,$(GAME) $(LIBS) $(NEW) $(CARRIED) $(PORT) $(OPL3) $(ARRAYS))
-NEWOFILES=$(addprefix $(O)/,$(NEW) $(CARRIED) $(TESTS:%=test/%.o) $(PCM))
+OFILES=$(addprefix $(O)/,$(GAME) $(LIBS) $(NEW) $(CARRIED) $(PORT) $(OPL3) $(DECODE) $(ARRAYS))
+NEWOFILES=$(addprefix $(O)/,$(NEW) $(CARRIED) $(TESTS:%=test/%.o) tools/pcm.o)
 
 # TESTS lists the unit tests of every target, TESTS_linux those of Linux
 # alone: padtest drives SDL's virtual gamepad.
@@ -159,6 +160,7 @@ INPUTTEST=\
 	sys/input.o\
 	sys/mem.o\
 	sys/cdimage.o\
+	sys/decode.o\
 
 # cfgtest: lba.cfg's reading and writing, through the port's files, its
 # switches, LbaWin's settings and the music's sources it asks for.
@@ -172,6 +174,7 @@ CFGTEST=\
 	sys/mem.o\
 	sys/modes.o\
 	sys/cdimage.o\
+	sys/decode.o\
 	sys/lbacfg.o\
 
 # filestest: the preferences' files, held in memory and put on the disk
@@ -184,6 +187,7 @@ FILESTEST=\
 	sys/files.o\
 	sys/mem.o\
 	sys/cdimage.o\
+	sys/decode.o\
 
 # syskeystest: sys/syskeys.c's answers to Alt+F4 and the Windows keys,
 # the hook's and the game's, held to what each event must give
@@ -210,6 +214,7 @@ CDIMAGETEST=\
 	sys/files.o\
 	sys/compat.o\
 	sys/cdimage.o\
+	sys/decode.o\
 
 # padtest: sys/sdl.c's gamepad held to what each event must give, on
 # SDL's virtual gamepad (test/padtest.c).
@@ -246,10 +251,12 @@ $(O)/SDL3.dll: $(SDL_OK)
 # The game comes last, its file the folder's.
 SDLLICENCE_windows=$(SDLDIR)/$(MINGW_$(ARCH))/share/licenses/SDL3/LICENSE.txt
 $(D)/lba$(EXE): $(O)/lba$(EXE) $(O)/lba.cfg $(DLL_$(OS)) $(SDLDEP_$(OS)) LICENSE\
-	sys/nuked/LICENSE lib386/lib_midi/ail32/license
+	sys/nuked/LICENSE sys/drlibs/LICENSE sys/stb/LICENSE lib386/lib_midi/ail32/license
 	rm -rf $(D) && mkdir -p $(D)
 	cp $(O)/lba.cfg $(DLL_$(OS)) LICENSE $(D)/
 	cp sys/nuked/LICENSE $(D)/LICENSE.nuked
+	cp sys/drlibs/LICENSE $(D)/LICENSE.drlibs
+	cp sys/stb/LICENSE $(D)/LICENSE.stb
 	cp lib386/lib_midi/ail32/license $(D)/LICENSE.ail32
 	$(if $(SDLLICENCE_$(OS)),cp $(SDLLICENCE_$(OS)) $(D)/LICENSE.SDL3)
 	cp $(O)/lba$(EXE) $@
@@ -268,14 +275,14 @@ LINK=$(COMPILE) $(LD) -o $@ $^
 $(O)/emu8ktest$(EXE): $(addprefix $(O)/,$(EMU8KTEST)) $(MANIFEST)
 	$(LINK) -lm
 
-$(O)/inputtest$(EXE): $(addprefix $(O)/,$(INPUTTEST)) $(MANIFEST)
-	$(LINK)
+$(O)/inputtest$(EXE): $(addprefix $(O)/,$(INPUTTEST) $(DECODE)) $(MANIFEST)
+	$(LINK) -lm
 
-$(O)/cfgtest$(EXE): $(addprefix $(O)/,$(CFGTEST)) $(MANIFEST)
-	$(LINK)
+$(O)/cfgtest$(EXE): $(addprefix $(O)/,$(CFGTEST) $(DECODE)) $(MANIFEST)
+	$(LINK) -lm
 
-$(O)/filestest$(EXE): $(addprefix $(O)/,$(FILESTEST)) $(MANIFEST)
-	$(LINK)
+$(O)/filestest$(EXE): $(addprefix $(O)/,$(FILESTEST) $(DECODE)) $(MANIFEST)
+	$(LINK) -lm
 
 $(O)/syskeystest$(EXE): $(addprefix $(O)/,$(SYSKEYSTEST)) $(MANIFEST)
 	$(LINK)
@@ -286,8 +293,8 @@ $(O)/widetest$(EXE): $(addprefix $(O)/,$(WIDETEST)) $(MANIFEST)
 $(O)/clocktest$(EXE): $(addprefix $(O)/,$(CLOCKTEST)) $(MANIFEST)
 	$(LINK)
 
-$(O)/cdimagetest$(EXE): $(addprefix $(O)/,$(CDIMAGETEST)) $(MANIFEST)
-	$(LINK)
+$(O)/cdimagetest$(EXE): $(addprefix $(O)/,$(CDIMAGETEST) $(DECODE)) $(MANIFEST)
+	$(LINK) -lm
 
 $(O)/padtest$(EXE): $(addprefix $(O)/,$(PADTEST)) $(MANIFEST)
 	$(LINK) $(SDLLIBS)
