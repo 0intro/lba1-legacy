@@ -187,6 +187,7 @@ NEW=\
 	sources/mcga.o\
 	sources/patch.o\
 	sources/porttext.o\
+	sources/psmusic.o\
 	sources/textfix.o\
 
 CARRIED=\
@@ -201,6 +202,7 @@ NEWDEFS=\
 	input\
 	lba2text\
 	porttext\
+	psmusic\
 	savegame\
 
 DEFS=\
