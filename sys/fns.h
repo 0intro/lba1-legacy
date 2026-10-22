@@ -97,6 +97,7 @@ void	readplatform(char*);
 
 /* video.c */
 void	videoinit(void);
+void	WriteFullScreen(void);
 void	PalMulti(int16_t, int16_t, uint8_t*);
 
 /* sound.c */
@@ -199,6 +200,8 @@ void	sdlcdgain(float);
 void	sdlmidi(int16_t*, int, int);
 void	sdlmidigain(float);
 void	sdllate(void);
+void	sdlfullscreen(int);
+int32_t	SetFullScreen(int32_t);
 
 /* the game's main, which sys/compat.h renames */
 int	lbamain(int, char**);
